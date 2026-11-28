@@ -1,6 +1,12 @@
-# Private API keys for updating IPv4 & IPv6 addresses on Cloudflare
+# Private API keys and local deployment scripts/logs (never commit)
 config.json
 configs/
+*.log
+MAINTENANCE.md
+update-dns.sh
+update-ddns.sh
+build-and-run-ddns.sh
+com.*.plist
 
 # Rust build artifacts
 /target/

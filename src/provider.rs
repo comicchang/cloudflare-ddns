@@ -493,6 +493,20 @@ fn detect_local(ip_type: IpType, ppfmt: &PP) -> Vec<IpAddr> {
 
 // --- Local Interface ---
 
+fn is_routable_local_iface_ip(ip: &IpAddr) -> bool {
+    if ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() {
+        return false;
+    }
+    match ip {
+        IpAddr::V4(v4) => !v4.is_link_local() && !v4.is_broadcast(),
+        IpAddr::V6(v6) => {
+            let seg0 = v6.segments()[0];
+            // Reject IPv6 link-local (fe80::/10) while permitting global unicast and ULA (fc00::/7).
+            (seg0 & 0xffc0) != 0xfe80
+        }
+    }
+}
+
 fn detect_local_iface(interface: &str, ip_type: IpType, ppfmt: &PP) -> Vec<IpAddr> {
     match if_addrs::get_if_addrs() {
         Ok(addrs) => {
@@ -500,7 +514,7 @@ fn detect_local_iface(interface: &str, ip_type: IpType, ppfmt: &PP) -> Vec<IpAdd
                 .iter()
                 .filter(|a| a.name == interface)
                 .map(|a| a.ip())
-                .filter(|ip| matches_ip_type(ip, ip_type))
+                .filter(|ip| matches_ip_type(ip, ip_type) && is_routable_local_iface_ip(ip))
                 .collect();
             ips.sort_by(|a, b| a.to_string().cmp(&b.to_string()));
             ips.dedup();

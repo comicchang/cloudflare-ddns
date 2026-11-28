@@ -37,7 +37,7 @@ async fn main() {
             Some(v) => Some(v.clone()),
             None => {
                 eprintln!("--config 需要指定路径");
-                return;
+                std::process::exit(2);
             }
         },
         None => None,
